@@ -33,12 +33,12 @@ static char *trim(char *s) {
 static int handle_key(const char *key, const char *value, model_coef *out) {
     if      (strcmp(key, "name") == 0)   {snprintf(out->name, sizeof(out->name), "%s", value);}
     else if (strcmp(key, "type") == 0)   {if(strcmp(value, "hw") != 0) {/* error handling */ return -1;}}
-    else if (strcmp(key, "ts_s") == 0)   {if(strcmp(value, "1" ) != 0) {/* error handling */ return -1;}}//→ value must be "1"
-    else if (strcmp(key, "sign") == 0)   {if(strcmp(value, "1" ) != 0) {/* error handling */ return -1;}}//→ value must be "1"
+    else if (strcmp(key, "ts_s") == 0)   {if(strcmp(value, "1" ) != 0) {/* error handling */ return -1;}}// -> value must be "1"
+    else if (strcmp(key, "sign") == 0)   {if(strcmp(value, "1" ) != 0) {/* error handling */ return -1;}}// -> value must be "1"
     else if (strcmp(key, "b")    == 0)   {return (parse_list(value, out->b, &out->nb));}
     else if (strcmp(key, "f")    == 0)   {return (parse_list(value, out->f, &out->nf));}
     else if (strcmp(key, "output_poly") == 0) {return (parse_list(value, out->poly, &out->np));}
-    else { /* error handling */ return -1;}                              //→ unknown key: error
+    else { /* error handling */ return -1;}                              // -> unknown key: error
     return 0;
 }
 

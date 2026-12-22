@@ -1,0 +1,9 @@
+# Hammerstein-Wiener model, identified 2026-12-08 in the System Identification app
+# input: 20-sample moving average of T_osc [degC], output: frequency correction [ppb]
+name        = hw_2026_12_08
+type        = hw
+ts_s        = 1
+sign        = 1
+b           = 0 1 -0.99872462425333663
+f           = 1 -0.99748242568805667 0.16879616347816445 -0.16984779444626871
+output_poly = 4418.9156137868704 -882.25408828727677 37.134213614866042 -0.36138926524577641

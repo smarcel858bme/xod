@@ -33,6 +33,7 @@ typedef struct {
     int lost_s;
     int step_ns_threshold;
     bool model_on;
+    int unlock_ns;
 } fsm_params;
 
 typedef struct {

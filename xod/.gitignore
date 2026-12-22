@@ -1,1 +1,8 @@
-/tests/*
+tests/*
+build/*
+results/*
+phc_freq_try
+phc_step_try
+phc_try
+test_core
+matlab/*

@@ -1,0 +1,13 @@
+# Hammerstein-Wiener (Wiener) model of the oscillator, identified 2026-10-01
+# input  u: oscillator temperature [C], 20-sample moving average
+# output y: frequency correction [ppb]
+#   x(t) = sum_i b[i] u(t-i) - sum_{j>=1} f[j] x(t-j)
+#   y(t) = output_poly[0] + output_poly[1] x + output_poly[2] x^2 + output_poly[3] x^3
+
+name        = hw_2026_10_01
+type        = hw
+ts_s        = 1
+
+b           = 0 1 -0.99978838893281785
+f           = 1 -1.0002060785968225 0.14774320953873513 -0.14729349548446308
+output_poly = 3658.0318810520125 -835.53810980542744 35.751370782891755 -0.34913419891048142

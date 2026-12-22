@@ -8,6 +8,7 @@
 
 int fsm_init(fsm *f, fsm_params *p, double kp, double ki, double max_adj_ppb, double alpha, const model_coef *coef, double temp0) {
     memset(f, 0, sizeof(*f));
+    f->params.unlock_ns = 1000;
     f->params = *p;
     f->state = ACQUIRE;
     pi_init(&f->pi, kp, ki, max_adj_ppb);
@@ -21,15 +22,20 @@ int fsm_init(fsm *f, fsm_params *p, double kp, double ki, double max_adj_ppb, do
 }
 
 
-fsm_action fsm_handle(fsm *f, fsm_event ev, double offset) {
+fsm_action fsm_handle(fsm *f, fsm_event ev, double value) {
     fsm_action a = {0};
     switch(ev) {
         case TICK:
-            f->m_out = model_step(&f->model, offset);
+            f->m_out = model_step(&f->model, value);
             f->since_sample_s++;
             if(f->state == LOCKED) {
                 if(f->since_sample_s >= f->params.lost_s) {
-                    f->state = HOLDOVER;
+                    if(avg_ready(&f->avg)) {
+                        f->state = HOLDOVER;
+                    } else {
+                        f->state = ACQUIRE;
+                        f->good_samples = 0;
+                    }
                 }
             }
             if(f->state == HOLDOVER) {
@@ -40,19 +46,20 @@ fsm_action fsm_handle(fsm *f, fsm_event ev, double offset) {
         case SAMPLE:
             f->since_sample_s = 0;
             if(f->state == ACQUIRE) {
-                if(fabs(offset) > f->params.step_ns_threshold) {
+                if(fabs(value) > f->params.step_ns_threshold) {
                     a.step = 1;
-                    a.step_ns = -offset;
+                    a.step_ns = -value;
                     f->good_samples = 0;
                 } else {
                     a.set_freq = true;
-                    a.freq_ppb = pi_step(&f->pi, offset) + ((f->params.model_on) ? f->m_out : 0);
-                    if(fabs(offset) < f->params.lock_ns) { f->good_samples++;} 
+                    a.freq_ppb = pi_step(&f->pi, value) + ((f->params.model_on) ? f->m_out : 0);
+                    if(fabs(value) < f->params.lock_ns) { f->good_samples++;} 
                     else { f->good_samples = 0; }
                 }
                 if(f->good_samples >= f->params.lock_samples) { f->state = LOCKED;}
             } else if(f->state == LOCKED) {
-                double pi_out = pi_step(&f->pi, offset);
+                if(fabs(value) > f->params.unlock_ns) { f->state = ACQUIRE; f->good_samples = 0; break; }
+                double pi_out = pi_step(&f->pi, value);
                 a.set_freq = true;
                 a.freq_ppb = pi_out + ((f->params.model_on) ? f->m_out : 0);
                 avg_update(&f->avg, pi_out);
